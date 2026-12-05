@@ -78,6 +78,13 @@ Png2IcoStatus png2ico_convert(const uint8_t *png, size_t png_len,
                               uint8_t *out, size_t out_cap,
                               size_t *out_written);
 
+/**
+ * @brief tiny helper to get error messages for status codes
+ *
+ * @param status The status enum
+ * @return Error message based on status code
+ */
+const char *png2ico_strerror(Png2IcoStatus status);
 #ifdef __cplusplus
 }
 #endif

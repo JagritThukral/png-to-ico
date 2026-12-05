@@ -1,4 +1,4 @@
-#include "png2ico.h"
+#include "../includes/png2ico.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -10,19 +10,19 @@
 // ICO file header / ICONDIR (6 bytes)
 typedef struct {
     uint16_t idReserved; // Must be 0
-    uint16_t idType;     // 1 = ICO, 2 = CUR
-    uint16_t idCount;    // Number of images in the file
+    uint16_t idType; // 1 = ICO, 2 = CUR
+    uint16_t idCount; // Number of images in the file
 } IconDir;
 
 // ICONDIRENTRY (16 bytes)
 typedef struct {
-    uint8_t  bWidth;        // 0 means 256px
-    uint8_t  bHeight;       // 0 means 256px
-    uint8_t  bColorCount;   // 0 when using PNG or >= 256 colors
-    uint8_t  bReserved;     // Must be 0
-    uint16_t wPlanes;       // Color planes (should be 0 or 1 for ICO)
-    uint16_t wBitCount;     // Bits per pixel
-    uint32_t dwBytesInRes;  // Image data size in bytes
+    uint8_t bWidth; // 0 means 256px
+    uint8_t bHeight; // 0 means 256px
+    uint8_t bColorCount; // 0 when using PNG or >= 256 colors
+    uint8_t bReserved; // Must be 0
+    uint16_t wPlanes; // Color planes (should be 0 or 1 for ICO)
+    uint16_t wBitCount; // Bits per pixel
+    uint32_t dwBytesInRes; // Image data size in bytes
     uint32_t dwImageOffset; // Offset of image data from beginning of file
 } IconDirEntry;
 
@@ -30,18 +30,18 @@ static_assert(sizeof(IconDir) == 6, "IconDir must be 6 bytes");
 static_assert(sizeof(IconDirEntry) == 16, "IconDirEntry must be 16 bytes");
 
 enum {
-    PNG_SIG_SIZE    = 8,
+    PNG_SIG_SIZE = 8,
     IHDR_CHUNK_SIZE = 25, // 4 (len) + 4 (type) + 13 (data) + 4 (CRC)
-    MIN_PNG_SIZE    = PNG_SIG_SIZE + IHDR_CHUNK_SIZE,
+    MIN_PNG_SIZE = PNG_SIG_SIZE + IHDR_CHUNK_SIZE,
     ICO_HEADER_SIZE = sizeof(IconDir) + sizeof(IconDirEntry)
 };
 
 // PNG stores multibyte integers in big-endian; read safely without unaligned access
 static uint32_t read_be32(const uint8_t b[4]) {
-    return ((uint32_t)b[0] << 24) |
-           ((uint32_t)b[1] << 16) |
-           ((uint32_t)b[2] << 8)  |
-           ((uint32_t)b[3]);
+    return ((uint32_t) b[0] << 24) |
+           ((uint32_t) b[1] << 16) |
+           ((uint32_t) b[2] << 8) |
+           ((uint32_t) b[3]);
 }
 
 // Write 2-byte little-endian into out
@@ -71,9 +71,9 @@ static void serialize_icondirentry(uint8_t out[16], const IconDirEntry *e) {
     out[1] = e->bHeight;
     out[2] = e->bColorCount;
     out[3] = e->bReserved;
-    write_le16(&out[4],  e->wPlanes);
-    write_le16(&out[6],  e->wBitCount);
-    write_le32(&out[8],  e->dwBytesInRes);
+    write_le16(&out[4], e->wPlanes);
+    write_le16(&out[6], e->wBitCount);
+    write_le32(&out[8], e->dwBytesInRes);
     write_le32(&out[12], e->dwImageOffset);
 }
 
@@ -114,7 +114,7 @@ Png2IcoStatus png2ico_convert(const uint8_t *png, const size_t png_len,
     }
 
     // IHDR data: width (4B), height (4B), bit_depth (1B), color_type (1B)
-    const uint32_t png_width  = read_be32(&ihdr_chunk[8]);
+    const uint32_t png_width = read_be32(&ihdr_chunk[8]);
     const uint32_t png_height = read_be32(&ihdr_chunk[12]);
     if (png_width > 256 || png_height > 256) {
         return PNG2ICO_ERR_DIMENSIONS_TOO_LARGE;
@@ -123,12 +123,12 @@ Png2IcoStatus png2ico_convert(const uint8_t *png, const size_t png_len,
         return PNG2ICO_ERR_BAD_DIMENSIONS;
     }
 
-    const uint8_t bit_depth  = ihdr_chunk[16];
+    const uint8_t bit_depth = ihdr_chunk[16];
     const uint8_t color_type = ihdr_chunk[17];
     // as all allowed bit depth values are in power of 2, we can use bit mask and check if bit depth is valid
     // bit masking is packing multiple boolean values in a single byte
-    uint8_t allowed_mask     = 0;
-    uint16_t bpp             = 0;
+    uint8_t allowed_mask;
+    uint16_t bpp;
 
     // Bits per pixel = bit_depth * samples_per_pixel
     switch (color_type) {
@@ -167,18 +167,18 @@ Png2IcoStatus png2ico_convert(const uint8_t *png, const size_t png_len,
 
     const IconDir dir = {
         .idReserved = 0,
-        .idType     = 1,
-        .idCount    = 1
+        .idType = 1,
+        .idCount = 1
     };
 
     const IconDirEntry entry = {
-        .bWidth        = (png_width == 256) ? 0 : (uint8_t)png_width,
-        .bHeight       = (png_height == 256) ? 0 : (uint8_t)png_height,
-        .bColorCount   = 0,
-        .bReserved     = 0,
-        .wPlanes       = 1,
-        .wBitCount     = bpp,
-        .dwBytesInRes  = (uint32_t)png_len,
+        .bWidth = (png_width == 256) ? 0 : (uint8_t) png_width,
+        .bHeight = (png_height == 256) ? 0 : (uint8_t) png_height,
+        .bColorCount = 0,
+        .bReserved = 0,
+        .wPlanes = 1,
+        .wBitCount = bpp,
+        .dwBytesInRes = (uint32_t) png_len,
         .dwImageOffset = ICO_HEADER_SIZE
     };
 
@@ -188,4 +188,30 @@ Png2IcoStatus png2ico_convert(const uint8_t *png, const size_t png_len,
 
     *out_written = ICO_HEADER_SIZE + png_len;
     return PNG2ICO_OK;
+}
+
+const char *png2ico_strerror(Png2IcoStatus status) {
+    switch (status) {
+        case PNG2ICO_OK:
+            return "ok";
+        case PNG2ICO_ERR_INVALID_ARG:
+            return "Invalid arguments given";
+        case PNG2ICO_ERR_NOT_PNG:
+            return "Not a valid png file";
+        case PNG2ICO_ERR_BAD_IHDR:
+            return "Issue with image encoding (IHDR chunk specifically)";
+        case PNG2ICO_ERR_BAD_DIMENSIONS:
+            return "Image has invalid dimensions - 0x0";
+        case PNG2ICO_ERR_UNSUPPORTED_COLOR:
+            return "Image has invalid color type";
+        case PNG2ICO_ERR_UNSUPPORTED_BIT_DEPTH:
+            return "Image has invalid bit depth";
+        case PNG2ICO_ERR_DIMENSIONS_TOO_LARGE:
+            return "Image width or height exceeds 256 pixels";
+        case PNG2ICO_ERR_TOO_LARGE:
+            return "The image is too big to work with";
+        case PNG2ICO_ERR_BUFFER_TOO_SMALL:
+            return "The buffer size was insufficient";
+    }
+    return "Unknown Error";
 }
