@@ -1,11 +1,20 @@
-cmake_minimum_required(VERSION 4.4)
+cmake_minimum_required(VERSION 3.21)
 project(png_to_ico C)
 
 set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+# Core library target (only compiles png2ico.c)
+add_library(png2ico_core STATIC src/png2ico.c)
+target_include_directories(png2ico_core PUBLIC include)
 
-add_executable(png_to_ico
-        includes/png2ico.h
-        src/png2ico.c
-        src/cli.c)
-target_include_directories(png_to_ico PRIVATE includes)
-target_compile_options(png_to_ico PRIVATE -Wswitch)
+if (NOT MSVC)
+    target_compile_options(png2ico_core PRIVATE -Wswitch -Wall -Wextra -Wconversion -Werror)
+endif ()
+
+# CLI executable target (compiles cli.c and links the core library)
+add_executable(png2ico src/cli.c)
+target_link_libraries(png2ico PRIVATE png2ico_core)
+if (NOT MSVC)
+    target_compile_options(png2ico PRIVATE -Wswitch -Wall -Wextra -Wconversion -Werror)
+endif ()
