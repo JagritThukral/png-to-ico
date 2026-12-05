@@ -40,17 +40,29 @@ No AI used in writing code for this project, AI was only used to help draft part
 
 ## Building
 
-### Using a C Compiler Directly (GCC / Clang)
+### Using a C Compiler Directly (MinGW / GCC / Clang)
 
+#### Option A: CMake
 ```bash
-# Build the CLI executable
-cc -std=c23 -O2 -Wall -Wextra -Werror src/png2ico.c src/cli.c -Iinclude -o png2ico
+# Configure once
+cmake -B build -DCMAKE_BUILD_TYPE=Release
 
-# Build just the core object file for embedding into another project
-cc -std=c23 -O2 -Wall -Wextra -c src/png2ico.c -Iinclude -o png2ico.o
+# Build both the core library and the CLI executable
+cmake --build build
+
+# Or build ONLY the static core library (png2ico_core)
+cmake --build build --target png2ico_core
+```
+#### Option B: GCC/Clang directly
+```bash
+# 1. Compile core to an object file (.o)
+gcc -std=c23 -O2 -Wall -Wextra -Wconversion -Werror -c src/png2ico.c -Iinclude -o png2ico.o
+
+# 2. Bundle into a static library (libpng2ico_core.a)
+ar rcs libpng2ico_core.a png2ico.o
 ```
 
-*(Note: If targeting C11/C17 instead of C23, replace `nullptr` with `NULL` in `png2ico.c`, add `assert.h` and compile with `-std=c11`.)*
+*(Note: If targeting C11/C17 instead of C23, replace `nullptr` with `NULL` in both `png2ico.c` and `cli.c`, add `assert.h` and compile with `-std=c11`.)*
 
 ---
 
@@ -95,7 +107,7 @@ int convert_buffer(const uint8_t *png_data, size_t png_len) {
     size_t written = 0;
     Png2IcoStatus status = png2ico_convert(png_data, png_len, ico_buf, required, &written);
     if (status != PNG2ICO_OK) {
-        fprintf(stderr, "Conversion failed: %s\n", png2ico_strerror(status);
+        fprintf(stderr, "Conversion failed: %s\n", png2ico_strerror(status));
         free(ico_buf);
         return -1;
     }
