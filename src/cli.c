@@ -37,7 +37,9 @@ int main(const int argc, char *argv[]) {
         goto cleanup;
     }
     const long png_size = ftell(png_file);
-    if (png_size <= 0 || png_size > UINT32_MAX) {
+    const size_t png_len = (size_t)png_size;
+
+    if (png_len <= 0 || png_len > UINT32_MAX) {
         fprintf(stderr, "invalid file size");
         goto cleanup;
     }
@@ -45,26 +47,26 @@ int main(const int argc, char *argv[]) {
     rewind(png_file);
 
 
-    const size_t required_ico_size = png2ico_required_size(png_size);
+    const size_t required_ico_size = png2ico_required_size(png_len);
     if (required_ico_size == 0) {
         fprintf(stderr,"Couldn't calculate ico file size\n");
         goto cleanup;
     }
 
     ico_buffer = malloc(required_ico_size);
-    png_buffer = malloc(png_size);
+    png_buffer = malloc(png_len);
 
     if (ico_buffer == nullptr || png_buffer == nullptr) {
         perror("Failed to allocate memory");
         goto cleanup;
     }
 
-    if (fread(png_buffer,1,png_size,png_file) != png_size) {
+    if (fread(png_buffer,1,png_len,png_file) != png_len) {
         perror("Failed to read png file");
         goto cleanup;
     }
 
-    const Png2IcoStatus result = png2ico_convert(png_buffer,png_size,ico_buffer,required_ico_size,&ico_bytes_written);
+    const Png2IcoStatus result = png2ico_convert(png_buffer,png_len,ico_buffer,required_ico_size,&ico_bytes_written);
     if (result != PNG2ICO_OK) {
         fprintf(stderr,"%s", png2ico_strerror(result));
         goto cleanup;
