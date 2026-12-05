@@ -44,7 +44,7 @@ No AI used in writing code for this project, AI was only used to help draft part
 
 ```bash
 # Build the CLI executable
-cc -std=c23 -O2 -Wall -Wextra -Werror src/png2ico.c src/main.c -Iinclude -o png2ico
+cc -std=c23 -O2 -Wall -Wextra -Werror src/png2ico.c src/cli.c -Iinclude -o png2ico
 
 # Build just the core object file for embedding into another project
 cc -std=c23 -O2 -Wall -Wextra -c src/png2ico.c -Iinclude -o png2ico.o
@@ -95,7 +95,7 @@ int convert_buffer(const uint8_t *png_data, size_t png_len) {
     size_t written = 0;
     Png2IcoStatus status = png2ico_convert(png_data, png_len, ico_buf, required, &written);
     if (status != PNG2ICO_OK) {
-        fprintf(stderr, "Conversion failed with status: %d\n", status);
+        fprintf(stderr, "Conversion failed: %s\n", png2ico_strerror(status);
         free(ico_buf);
         return -1;
     }
