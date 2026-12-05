@@ -1,4 +1,4 @@
-#include "../includes/png2ico.h"
+#include "png2ico.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
