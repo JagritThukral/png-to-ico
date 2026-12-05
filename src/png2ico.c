@@ -46,16 +46,16 @@ static uint32_t read_be32(const uint8_t b[4]) {
 
 // Write 2-byte little-endian into out
 static void write_le16(uint8_t out[2], const uint16_t val) {
-    out[0] = val & 0xFF;
-    out[1] = val >> 8;
+    out[0] = (uint8_t)val & 0xFF;
+    out[1] = (uint8_t)val >> 8;
 }
 
 // Write 4-byte little-endian into out
 static void write_le32(uint8_t out[4], const uint32_t val) {
-    out[0] = val & 0xFF;
-    out[1] = val >> 8;
-    out[2] = val >> 16;
-    out[3] = val >> 24;
+    out[0] = (uint8_t)val & 0xFF;
+    out[1] = (uint8_t)val >> 8;
+    out[2] = (uint8_t)val >> 16;
+    out[3] = (uint8_t)val >> 24;
 }
 
 // Serialize IconDir in little-endian wire format
