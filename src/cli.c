@@ -88,7 +88,7 @@ int main(const int argc, char *argv[]) {
         perror("Failed to write the output ico file");
         goto cleanup;
     }
-
+    printf("Created ico file successfully");
     exit_code = 0;
 
 cleanup:
